@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useHome } from '@/components/HomeProvider';
 import { Icon } from '@/components/Icon';
+import { api } from '@/lib/transport';
 
 type Found = { id: string; label: string; type: string };
 type Step = 'find' | 'room' | 'name' | 'adding' | 'done' | 'error';
@@ -20,7 +21,7 @@ export default function Page() {
   useEffect(() => {
     if (step !== 'find') return;
     let live = true;
-    const look = () => fetch('/api/inbox', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { found: Found[] }) => live && setFound(d.found)).catch(() => live && setFound([]));
+    const look = () => api('/api/inbox', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { found: Found[] }) => live && setFound(d.found)).catch(() => live && setFound([]));
     look();
     const t = setInterval(look, 4000);
     return () => { live = false; clearInterval(t); };
@@ -29,7 +30,7 @@ export default function Page() {
   async function add() {
     if (!pick) return;
     setStep('adding');
-    const r = await fetch(`/api/inbox/${encodeURIComponent(pick.id)}/add`, {
+    const r = await api(`/api/inbox/${encodeURIComponent(pick.id)}/add`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, name }),
     }).catch(() => null);
     if (r?.ok) { await refresh(); setStep('done'); } else setStep('error');

@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
     "mock": "node ../scripts/mock-openhab.mjs",
     "seed": "node ../scripts/seed.mjs",
-    "oh": "node ../scripts/oh.mjs"
+    "oh": "node ../scripts/oh.mjs",
+    "demo-data": "node ../scripts/make-demo-data.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",

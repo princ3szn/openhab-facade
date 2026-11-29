@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { Icon } from './Icon';
 import { useHome } from './HomeProvider';
+import { DEMO } from '@/lib/transport';
 
 const NAV = [{ href: '/home', label: 'Home', icon: 'home' }, { href: '/lights', label: 'Lights', icon: 'light' }, { href: '/setup', label: 'Setup', icon: 'setup' }];
 
@@ -23,6 +24,7 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <main>
+        {DEMO && <p className="bar">You are exploring a demo home. Everything here is simulated and resets when you reload.</p>}
         {status === 'offline' && home && <p className="bar" role="status">Reconnecting to your home...</p>}
         {notice && <p className="bar" role="status">{notice}</p>}
         {children}

@@ -48,3 +48,11 @@ Setup, then Automations, builds "when this happens, do that" in plain steps: pic
 - Rules are tagged `facade`. The app only lists, switches and deletes rules it made itself, and only for items that are real sensors or controls in your home.
 - A temperature rule is a change trigger plus a condition. A time rule uses openHAB's time-of-day trigger.
 - The mock includes a small rule engine, so automations really run when you use it.
+
+## Live demo (no openHAB needed)
+
+Set `NEXT_PUBLIC_DEMO=1` when building or running and the whole app runs against a simulated home that lives in the visitor's browser (`web/lib/demo.ts`). Every visitor gets their own private copy, nothing is shared, and nothing is stored, which makes it safe to host publicly.
+
+- Locally: put `NEXT_PUBLIC_DEMO=1` in `web/.env.local` (no openHAB settings are needed) and run `npm run dev`.
+- Hosting on Vercel: import the repository and set the **Root Directory** to `web`. `web/vercel.json` already builds it in demo mode, so there is nothing else to configure.
+- The demo understands the same requests as the real routes, including adding a device and automations that really run (sensors drift and motion pulses on their own). `web/lib/demo-home.json` is generated from `scripts/home-data.mjs` with `npm run demo-data`, and a test fails if the two drift apart.

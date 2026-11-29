@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { api, openEvents } from '@/lib/transport';
 import { allLights, buildHome, commandFor, type Control, type Home, type RawItem, type TagClasses } from '@/lib/model';
 
 type Status = 'loading' | 'live' | 'offline';
@@ -24,7 +25,7 @@ export function HomeProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch('/api/home', { cache: 'no-store' });
+      const r = await api('/api/home', { cache: 'no-store' });
       if (!r.ok) throw new Error('home');
       const d = (await r.json()) as { items: RawItem[]; tags: TagClasses };
       setItems(Object.fromEntries(d.items.map((i) => [i.name, i])));
@@ -39,20 +40,21 @@ export function HomeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     load();
     let seen = false;
-    const es = new EventSource('/api/events');
-    // After any reconnect, fetch everything again so nothing missed while offline stays stale.
-    es.onopen = () => { if (seen || !isLoaded.current) load(); seen = true; };
-    es.onerror = () => setStatus('offline');
-    es.onmessage = (e) => {
-      try {
-        const ev = JSON.parse(e.data) as { topic: string; payload: string };
-        const m = /^openhab\/items\/([^/]+)\/statechanged$/.exec(ev.topic);
-        if (!m) return;
-        const value = String((JSON.parse(ev.payload) as { value: unknown }).value);
-        setItems((s) => (s[m[1]] ? { ...s, [m[1]]: { ...s[m[1]], state: value } } : s));
-      } catch { /* ignore malformed events */ }
-    };
-    return () => es.close();
+    const close = openEvents(
+      (data) => {
+        try {
+          const ev = JSON.parse(data) as { topic: string; payload: string };
+          const m = /^openhab\/items\/([^/]+)\/statechanged$/.exec(ev.topic);
+          if (!m) return;
+          const value = String((JSON.parse(ev.payload) as { value: unknown }).value);
+          setItems((s) => (s[m[1]] ? { ...s, [m[1]]: { ...s[m[1]], state: value } } : s));
+        } catch { /* ignore malformed events */ }
+      },
+      // After any reconnect, fetch everything again so nothing missed while offline stays stale.
+      () => { if (seen || !isLoaded.current) load(); seen = true; },
+      () => setStatus('offline'),
+    );
+    return close;
   }, [load]);
 
   const home = useMemo(() => (loaded ? buildHome(Object.values(items), tags) : null), [items, tags, loaded]);
@@ -62,7 +64,7 @@ export function HomeProvider({ children }: { children: ReactNode }) {
     const { item, command, state } = commandFor(c, v);
     const prev = latest.current[item]?.state;
     setItems((s) => (s[item] ? { ...s, [item]: { ...s[item], state } } : s));
-    fetch(`/api/items/${encodeURIComponent(item)}/command`, {
+    api(`/api/items/${encodeURIComponent(item)}/command`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command }),
     })
       .then((r) => { if (!r.ok) throw new Error('command'); })

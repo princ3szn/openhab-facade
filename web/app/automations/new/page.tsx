@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useHome } from '@/components/HomeProvider';
 import { Icon } from '@/components/Icon';
+import { api } from '@/lib/transport';
 import type { Device } from '@/lib/model';
 import { actionOptions, sentence, triggerOptions, type ActionOption, type Spec, type Trigger, type TriggerOption } from '@/lib/automation';
 
@@ -28,7 +29,7 @@ export default function Page() {
     if (!t || !act || !target?.d.control) return;
     setStep('saving');
     const spec: Spec = { trigger: t, action: { item: target.d.control.item, command: act.command } };
-    const r = await fetch('/api/automations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, spec }) }).catch(() => null);
+    const r = await api('/api/automations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, spec }) }).catch(() => null);
     setStep(r?.ok ? 'done' : 'error');
   }
   const back = (to: Step | null) => to

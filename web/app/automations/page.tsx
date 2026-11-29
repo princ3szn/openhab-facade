@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
+import { api } from '@/lib/transport';
 
 type Rule = { id: string; name: string; enabled: boolean };
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -9,17 +10,17 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
 export default function Page() {
   const [rules, setRules] = useState<Rule[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const load = useCallback(() => fetch('/api/automations', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { rules: Rule[] }) => setRules(d.rules)).catch(() => setFailed(true)), []);
+  const load = useCallback(() => api('/api/automations', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { rules: Rule[] }) => setRules(d.rules)).catch(() => setFailed(true)), []);
   useEffect(() => { load(); }, [load]);
 
   const toggle = async (r: Rule) => {
     setRules((l) => l && l.map((x) => (x.id === r.id ? { ...x, enabled: !r.enabled } : x)));
-    const res = await fetch(`/api/automations/${r.id}/enable`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ enabled: !r.enabled }) }).catch(() => null);
+    const res = await api(`/api/automations/${r.id}/enable`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ enabled: !r.enabled }) }).catch(() => null);
     if (!res?.ok) load();
   };
   const remove = async (r: Rule) => {
     setRules((l) => l && l.filter((x) => x.id !== r.id));
-    const res = await fetch(`/api/automations/${r.id}`, { method: 'DELETE', headers: JSON_HEADERS, body: '{}' }).catch(() => null);
+    const res = await api(`/api/automations/${r.id}`, { method: 'DELETE', headers: JSON_HEADERS, body: '{}' }).catch(() => null);
     if (!res?.ok) load();
   };
 

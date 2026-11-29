@@ -1,0 +1,959 @@
+{
+ "items": [
+  {
+   "name": "Home",
+   "label": "Home",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "House"
+   ],
+   "groupNames": []
+  },
+  {
+   "name": "LivingRoom",
+   "label": "Living Room",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "LivingRoom"
+   ],
+   "groupNames": [
+    "Home"
+   ]
+  },
+  {
+   "name": "LivingRoom_CeilingLight",
+   "label": "Ceiling light",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "LivingRoom"
+   ]
+  },
+  {
+   "name": "LivingRoom_CeilingLight_Brightness",
+   "label": "Brightness",
+   "type": "Dimmer",
+   "state": "60",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "LivingRoom_CeilingLight"
+   ],
+   "category": "light",
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "LivingRoom_FloorLamp",
+   "label": "Floor lamp",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "LivingRoom"
+   ]
+  },
+  {
+   "name": "LivingRoom_FloorLamp_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "ON",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "LivingRoom_FloorLamp"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "LivingRoom_Thermostat",
+   "label": "Thermostat",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "HVAC"
+   ],
+   "groupNames": [
+    "LivingRoom"
+   ]
+  },
+  {
+   "name": "LivingRoom_Thermostat_Temperature",
+   "label": "Temperature",
+   "type": "Number:Temperature",
+   "state": "22.4 °C",
+   "tags": [
+    "Measurement",
+    "Temperature"
+   ],
+   "groupNames": [
+    "LivingRoom_Thermostat"
+   ],
+   "stateDescription": {
+    "readOnly": true,
+    "pattern": "%.1f °C"
+   }
+  },
+  {
+   "name": "LivingRoom_Thermostat_Setpoint",
+   "label": "Target temperature",
+   "type": "Number:Temperature",
+   "state": "22 °C",
+   "tags": [
+    "Setpoint",
+    "Temperature"
+   ],
+   "groupNames": [
+    "LivingRoom_Thermostat"
+   ],
+   "stateDescription": {
+    "readOnly": false,
+    "pattern": "%.1f °C",
+    "minimum": 16,
+    "maximum": 28,
+    "step": 0.5
+   }
+  },
+  {
+   "name": "LivingRoom_Blinds",
+   "label": "Blinds",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Blinds"
+   ],
+   "groupNames": [
+    "LivingRoom"
+   ]
+  },
+  {
+   "name": "LivingRoom_Blinds_Position",
+   "label": "Position",
+   "type": "Rollershutter",
+   "state": "40",
+   "tags": [
+    "Control",
+    "OpenLevel"
+   ],
+   "groupNames": [
+    "LivingRoom_Blinds"
+   ],
+   "category": "blinds",
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "LivingRoom_TV",
+   "label": "Television",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Television"
+   ],
+   "groupNames": [
+    "LivingRoom"
+   ]
+  },
+  {
+   "name": "LivingRoom_TV_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "OFF",
+   "tags": [
+    "Switch",
+    "Power"
+   ],
+   "groupNames": [
+    "LivingRoom_TV"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "LivingRoom_Motion",
+   "label": "Motion sensor",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "MotionDetector"
+   ],
+   "groupNames": [
+    "LivingRoom"
+   ]
+  },
+  {
+   "name": "LivingRoom_Motion_Motion",
+   "label": "Motion",
+   "type": "Switch",
+   "state": "OFF",
+   "tags": [
+    "Status",
+    "Presence"
+   ],
+   "groupNames": [
+    "LivingRoom_Motion"
+   ],
+   "stateDescription": {
+    "readOnly": true
+   }
+  },
+  {
+   "name": "Kitchen",
+   "label": "Kitchen",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Kitchen"
+   ],
+   "groupNames": [
+    "Home"
+   ]
+  },
+  {
+   "name": "Kitchen_CeilingLight",
+   "label": "Ceiling light",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "Kitchen"
+   ]
+  },
+  {
+   "name": "Kitchen_CeilingLight_Brightness",
+   "label": "Brightness",
+   "type": "Dimmer",
+   "state": "80",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "Kitchen_CeilingLight"
+   ],
+   "category": "light",
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Kitchen_CabinetLights",
+   "label": "Cabinet lights",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "Kitchen"
+   ]
+  },
+  {
+   "name": "Kitchen_CabinetLights_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "ON",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "Kitchen_CabinetLights"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Kitchen_Window",
+   "label": "Window",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Window"
+   ],
+   "groupNames": [
+    "Kitchen"
+   ]
+  },
+  {
+   "name": "Kitchen_Window_Contact",
+   "label": "Window",
+   "type": "Contact",
+   "state": "CLOSED",
+   "tags": [
+    "Status",
+    "OpenState"
+   ],
+   "groupNames": [
+    "Kitchen_Window"
+   ],
+   "stateDescription": {
+    "readOnly": true
+   }
+  },
+  {
+   "name": "Bedroom",
+   "label": "Bedroom",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Bedroom"
+   ],
+   "groupNames": [
+    "Home"
+   ]
+  },
+  {
+   "name": "Bedroom_CeilingLight",
+   "label": "Ceiling light",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "Bedroom"
+   ]
+  },
+  {
+   "name": "Bedroom_CeilingLight_Brightness",
+   "label": "Brightness",
+   "type": "Dimmer",
+   "state": "0",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "Bedroom_CeilingLight"
+   ],
+   "category": "light",
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Bedroom_BedsideLamp",
+   "label": "Bedside lamp",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "Bedroom"
+   ]
+  },
+  {
+   "name": "Bedroom_BedsideLamp_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "OFF",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "Bedroom_BedsideLamp"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Bedroom_Blinds",
+   "label": "Blinds",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Blinds"
+   ],
+   "groupNames": [
+    "Bedroom"
+   ]
+  },
+  {
+   "name": "Bedroom_Blinds_Position",
+   "label": "Position",
+   "type": "Rollershutter",
+   "state": "100",
+   "tags": [
+    "Control",
+    "OpenLevel"
+   ],
+   "groupNames": [
+    "Bedroom_Blinds"
+   ],
+   "category": "blinds",
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Bedroom_Climate",
+   "label": "Climate sensor",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Sensor"
+   ],
+   "groupNames": [
+    "Bedroom"
+   ]
+  },
+  {
+   "name": "Bedroom_Climate_Temperature",
+   "label": "Temperature",
+   "type": "Number:Temperature",
+   "state": "21.8 °C",
+   "tags": [
+    "Measurement",
+    "Temperature"
+   ],
+   "groupNames": [
+    "Bedroom_Climate"
+   ],
+   "stateDescription": {
+    "readOnly": true,
+    "pattern": "%.1f °C"
+   }
+  },
+  {
+   "name": "Bedroom_Climate_Humidity",
+   "label": "Humidity",
+   "type": "Number:Dimensionless",
+   "state": "52 %",
+   "tags": [
+    "Measurement",
+    "Humidity"
+   ],
+   "groupNames": [
+    "Bedroom_Climate"
+   ],
+   "stateDescription": {
+    "readOnly": true,
+    "pattern": "%.0f %%"
+   }
+  },
+  {
+   "name": "Bathroom",
+   "label": "Bathroom",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Bathroom"
+   ],
+   "groupNames": [
+    "Home"
+   ]
+  },
+  {
+   "name": "Bathroom_Light",
+   "label": "Light",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "Bathroom"
+   ]
+  },
+  {
+   "name": "Bathroom_Light_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "OFF",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "Bathroom_Light"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Bathroom_ExtractorFan",
+   "label": "Extractor fan",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Fan"
+   ],
+   "groupNames": [
+    "Bathroom"
+   ]
+  },
+  {
+   "name": "Bathroom_ExtractorFan_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "OFF",
+   "tags": [
+    "Switch",
+    "Power"
+   ],
+   "groupNames": [
+    "Bathroom_ExtractorFan"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Bathroom_Climate",
+   "label": "Climate sensor",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Sensor"
+   ],
+   "groupNames": [
+    "Bathroom"
+   ]
+  },
+  {
+   "name": "Bathroom_Climate_Temperature",
+   "label": "Temperature",
+   "type": "Number:Temperature",
+   "state": "23.1 °C",
+   "tags": [
+    "Measurement",
+    "Temperature"
+   ],
+   "groupNames": [
+    "Bathroom_Climate"
+   ],
+   "stateDescription": {
+    "readOnly": true,
+    "pattern": "%.1f °C"
+   }
+  },
+  {
+   "name": "Bathroom_Climate_Humidity",
+   "label": "Humidity",
+   "type": "Number:Dimensionless",
+   "state": "61 %",
+   "tags": [
+    "Measurement",
+    "Humidity"
+   ],
+   "groupNames": [
+    "Bathroom_Climate"
+   ],
+   "stateDescription": {
+    "readOnly": true,
+    "pattern": "%.0f %%"
+   }
+  },
+  {
+   "name": "Office",
+   "label": "Office",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Office"
+   ],
+   "groupNames": [
+    "Home"
+   ]
+  },
+  {
+   "name": "Office_DeskLamp",
+   "label": "Desk lamp",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lightbulb"
+   ],
+   "groupNames": [
+    "Office"
+   ]
+  },
+  {
+   "name": "Office_DeskLamp_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "ON",
+   "tags": [
+    "Switch",
+    "Light"
+   ],
+   "groupNames": [
+    "Office_DeskLamp"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Office_Plug",
+   "label": "Monitor plug",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "PowerOutlet"
+   ],
+   "groupNames": [
+    "Office"
+   ]
+  },
+  {
+   "name": "Office_Plug_Power",
+   "label": "Power",
+   "type": "Switch",
+   "state": "ON",
+   "tags": [
+    "Switch",
+    "Power"
+   ],
+   "groupNames": [
+    "Office_Plug"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Office_Climate",
+   "label": "Climate sensor",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Sensor"
+   ],
+   "groupNames": [
+    "Office"
+   ]
+  },
+  {
+   "name": "Office_Climate_Temperature",
+   "label": "Temperature",
+   "type": "Number:Temperature",
+   "state": "24.0 °C",
+   "tags": [
+    "Measurement",
+    "Temperature"
+   ],
+   "groupNames": [
+    "Office_Climate"
+   ],
+   "stateDescription": {
+    "readOnly": true,
+    "pattern": "%.1f °C"
+   }
+  },
+  {
+   "name": "Hallway",
+   "label": "Hallway",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Corridor"
+   ],
+   "groupNames": [
+    "Home"
+   ]
+  },
+  {
+   "name": "Hallway_FrontDoor",
+   "label": "Front door",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "FrontDoor"
+   ],
+   "groupNames": [
+    "Hallway"
+   ]
+  },
+  {
+   "name": "Hallway_FrontDoor_Contact",
+   "label": "Door",
+   "type": "Contact",
+   "state": "CLOSED",
+   "tags": [
+    "Status",
+    "OpenState"
+   ],
+   "groupNames": [
+    "Hallway_FrontDoor"
+   ],
+   "stateDescription": {
+    "readOnly": true
+   }
+  },
+  {
+   "name": "Hallway_Lock",
+   "label": "Door lock",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "Lock"
+   ],
+   "groupNames": [
+    "Hallway"
+   ]
+  },
+  {
+   "name": "Hallway_Lock_Locked",
+   "label": "Locked",
+   "type": "Switch",
+   "state": "ON",
+   "tags": [
+    "Switch",
+    "Lock"
+   ],
+   "groupNames": [
+    "Hallway_Lock"
+   ],
+   "stateDescription": {
+    "readOnly": false
+   }
+  },
+  {
+   "name": "Hallway_Motion",
+   "label": "Motion sensor",
+   "type": "Group",
+   "state": "NULL",
+   "tags": [
+    "MotionDetector"
+   ],
+   "groupNames": [
+    "Hallway"
+   ]
+  },
+  {
+   "name": "Hallway_Motion_Motion",
+   "label": "Motion",
+   "type": "Switch",
+   "state": "OFF",
+   "tags": [
+    "Status",
+    "Presence"
+   ],
+   "groupNames": [
+    "Hallway_Motion"
+   ],
+   "stateDescription": {
+    "readOnly": true
+   }
+  }
+ ],
+ "tags": [
+  {
+   "uid": "Location_Indoor_Building_House",
+   "name": "House"
+  },
+  {
+   "uid": "Location_Indoor_Room_LivingRoom",
+   "name": "LivingRoom"
+  },
+  {
+   "uid": "Location_Indoor_Room_Kitchen",
+   "name": "Kitchen"
+  },
+  {
+   "uid": "Location_Indoor_Room_Bedroom",
+   "name": "Bedroom"
+  },
+  {
+   "uid": "Location_Indoor_Room_Bathroom",
+   "name": "Bathroom"
+  },
+  {
+   "uid": "Location_Indoor_Room_Office",
+   "name": "Office"
+  },
+  {
+   "uid": "Location_Indoor_Room_Corridor",
+   "name": "Corridor"
+  },
+  {
+   "uid": "Equipment_LightSource_Lightbulb",
+   "name": "Lightbulb"
+  },
+  {
+   "uid": "Equipment_HVAC",
+   "name": "HVAC"
+  },
+  {
+   "uid": "Equipment_Blinds",
+   "name": "Blinds"
+  },
+  {
+   "uid": "Equipment_Screen_Television",
+   "name": "Television"
+  },
+  {
+   "uid": "Equipment_Sensor_MotionDetector",
+   "name": "MotionDetector"
+  },
+  {
+   "uid": "Equipment_Window",
+   "name": "Window"
+  },
+  {
+   "uid": "Equipment_Sensor",
+   "name": "Sensor"
+  },
+  {
+   "uid": "Equipment_Fan",
+   "name": "Fan"
+  },
+  {
+   "uid": "Equipment_PowerOutlet",
+   "name": "PowerOutlet"
+  },
+  {
+   "uid": "Equipment_Door_FrontDoor",
+   "name": "FrontDoor"
+  },
+  {
+   "uid": "Equipment_Lock",
+   "name": "Lock"
+  },
+  {
+   "uid": "Point_Control_Switch",
+   "name": "Switch"
+  },
+  {
+   "uid": "Point_Control",
+   "name": "Control"
+  },
+  {
+   "uid": "Point_Measurement",
+   "name": "Measurement"
+  },
+  {
+   "uid": "Point_Setpoint",
+   "name": "Setpoint"
+  },
+  {
+   "uid": "Point_Status",
+   "name": "Status"
+  },
+  {
+   "uid": "Property_Light",
+   "name": "Light"
+  },
+  {
+   "uid": "Property_Temperature",
+   "name": "Temperature"
+  },
+  {
+   "uid": "Property_Humidity",
+   "name": "Humidity"
+  },
+  {
+   "uid": "Property_Presence",
+   "name": "Presence"
+  },
+  {
+   "uid": "Property_OpenState",
+   "name": "OpenState"
+  },
+  {
+   "uid": "Property_OpenLevel",
+   "name": "OpenLevel"
+  },
+  {
+   "uid": "Property_Power",
+   "name": "Power"
+  }
+ ],
+ "walk": [
+  {
+   "name": "LivingRoom_Thermostat_Temperature",
+   "state": "22.4 °C",
+   "walk": {
+    "min": 18,
+    "max": 30,
+    "step": 0.2,
+    "unit": "°C",
+    "digits": 1
+   }
+  },
+  {
+   "name": "Bedroom_Climate_Temperature",
+   "state": "21.8 °C",
+   "walk": {
+    "min": 18,
+    "max": 30,
+    "step": 0.2,
+    "unit": "°C",
+    "digits": 1
+   }
+  },
+  {
+   "name": "Bedroom_Climate_Humidity",
+   "state": "52 %",
+   "walk": {
+    "min": 30,
+    "max": 75,
+    "step": 1,
+    "unit": "%",
+    "digits": 0
+   }
+  },
+  {
+   "name": "Bathroom_Climate_Temperature",
+   "state": "23.1 °C",
+   "walk": {
+    "min": 18,
+    "max": 30,
+    "step": 0.2,
+    "unit": "°C",
+    "digits": 1
+   }
+  },
+  {
+   "name": "Bathroom_Climate_Humidity",
+   "state": "61 %",
+   "walk": {
+    "min": 30,
+    "max": 75,
+    "step": 1,
+    "unit": "%",
+    "digits": 0
+   }
+  },
+  {
+   "name": "Office_Climate_Temperature",
+   "state": "24.0 °C",
+   "walk": {
+    "min": 18,
+    "max": 30,
+    "step": 0.2,
+    "unit": "°C",
+    "digits": 1
+   }
+  }
+ ],
+ "pulse": [
+  "LivingRoom_Motion_Motion",
+  "Hallway_Motion_Motion"
+ ]
+}
