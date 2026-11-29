@@ -42,3 +42,17 @@ test('commands carry the right openHAB text', () => {
   assert.equal(commandFor(device('LivingRoom_CeilingLight').control, 0).command, 'OFF');
   assert.equal(commandFor(device('LivingRoom_Thermostat').control, 99).command, '28 °C');
 });
+
+test('openHAB display patterns: %unit% is filled in, and a date template is never shown as text', () => {
+  const tags = classifyTags(tagList());
+  const items = [
+    { name: 'R', label: 'R', type: 'Group', state: 'NULL', tags: ['LivingRoom'], groupNames: [] },
+    { name: 'E', label: 'Moon', type: 'Group', state: 'NULL', tags: ['Sensor'], groupNames: ['R'] },
+    { name: 'T', label: 'Temp', type: 'Number:Temperature', state: '22.4 °C', tags: ['Measurement', 'Temperature'], groupNames: ['E'], stateDescription: { pattern: '%.1f %unit%' } },
+    { name: 'P', label: 'Illumination', type: 'Number:Dimensionless', state: '45.2 %', tags: ['Measurement'], groupNames: ['E'], stateDescription: { pattern: '%.0f %%' } },
+    { name: 'D', label: 'Rise', type: 'DateTime', state: '2026-11-25T20:12:16.000+0100', tags: ['Measurement'], groupNames: ['E'], stateDescription: { pattern: '%1$tF %1$tR' } },
+  ];
+  const d = buildHome(items, tags).rooms[0].devices[0];
+  assert.deepEqual(d.readings, ['22.4 °C', '45 %']);
+  assert.ok(!d.status.includes('%1$'));
+});

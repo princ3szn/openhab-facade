@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { allLights, buildHome, commandFor, type Control, type Home, type RawItem, type TagClasses } from '@/lib/model';
 
 type Status = 'loading' | 'live' | 'offline';
-type Ctx = { home: Home | null; status: Status; notice: string; send: (c: Control, v?: number) => void; lightsOff: () => void };
+type Ctx = { home: Home | null; status: Status; notice: string; send: (c: Control, v?: number) => void; lightsOff: () => void; refresh: () => Promise<void> };
 const C = createContext<Ctx | null>(null);
 
 export function useHome() {
@@ -78,5 +78,5 @@ export function HomeProvider({ children }: { children: ReactNode }) {
     for (const { device } of allLights(home)) if (device.lit && device.control) send(device.control, 0);
   }, [home, send]);
 
-  return <C.Provider value={{ home, status, notice, send, lightsOff }}>{children}</C.Provider>;
+  return <C.Provider value={{ home, status, notice, send, lightsOff, refresh: load }}>{children}</C.Provider>;
 }

@@ -13,7 +13,8 @@ export type Control =
   | { kind: 'dimmer'; item: string; level: number }
   | { kind: 'position'; item: string; open: number }
   | { kind: 'setpoint'; item: string; value: number; unit: string; min: number; max: number; step: number };
-export type Device = { id: string; label: string; kind: Kind; control?: Control; readings: string[]; lit: boolean; status: string };
+export type Sensor = { item: string; kind: 'motion' | 'contact' | 'temperature' | 'switch' | 'number'; unit: string };
+export type Device = { id: string; label: string; kind: Kind; control?: Control; sensors: Sensor[]; readings: string[]; lit: boolean; status: string };
 export type Room = { id: string; label: string; devices: Device[]; lightsOn: number; lightsTotal: number; summary: string; detail: string };
 export type Home = { rooms: Room[]; lightsOn: number; lightsTotal: number; temperature?: string };
 
@@ -37,9 +38,8 @@ function show(i: RawItem): string {
   if (i.type === 'Contact') return s === 'OPEN' ? 'Open' : 'Closed';
   if (i.type === 'Switch') return s === 'ON' ? 'On' : 'Off';
   const n = parseFloat(s), p = i.stateDescription?.pattern;
-  if (p && !Number.isNaN(n)) {
-    const m = /%\.?(\d*)f/.exec(p);
-    return p.replace(/%\.?\d*f/, n.toFixed(m && m[1] ? +m[1] : 0)).replace('%%', '%');
+  if (i.type.startsWith('Number') && !Number.isNaN(n) && p && !p.includes('$t')) {
+    return p.replace(/%unit%/g, unitOf(s)).replace(/%\.?(\d*)f/g, (_, d: string) => n.toFixed(d ? +d : 0)).replace(/%d/g, String(Math.round(n))).replace(/%%/g, '%').trim();
   }
   return s;
 }
@@ -54,7 +54,9 @@ function device(id: string, label: string, equipTags: string[], pts: RawItem[]):
   const names = [...equipTags, ...pts.flatMap((p) => p.tags ?? [])].join(' ');
   let control: Control | undefined;
   const readings: string[] = [];
+  const sensors: Sensor[] = [];
   for (const p of pts) {
+    if (p.type === 'DateTime') continue;
     const t = p.tags ?? [], sd = p.stateDescription, v = parseFloat(p.state);
     const readOnly = sd?.readOnly === true || t.includes('Status') || t.includes('Measurement');
     if (!readOnly && !control) {
@@ -66,6 +68,7 @@ function device(id: string, label: string, equipTags: string[], pts: RawItem[]):
       }
       if (p.type === 'Switch') { control = { kind: 'toggle', item: p.name, on: p.state === 'ON' }; continue; }
     }
+    sensors.push({ item: p.name, unit: unitOf(p.state), kind: t.includes('Presence') ? 'motion' : p.type === 'Contact' ? 'contact' : p.type.startsWith('Number') && t.includes('Temperature') ? 'temperature' : p.type === 'Switch' ? 'switch' : 'number' });
     readings.push(t.includes('Presence') ? (p.state === 'ON' ? 'Motion' : 'No motion') : show(p));
   }
   const kind: Kind = KINDS.find(([, r]) => r.test(names))?.[0] ?? (control?.kind === 'dimmer' ? 'light' : 'device');
@@ -77,7 +80,7 @@ function device(id: string, label: string, equipTags: string[], pts: RawItem[]):
   else if (c?.kind === 'position') status = c.open <= 0 ? 'Closed' : c.open >= 100 ? 'Open' : `${Math.round(c.open)}% open`;
   else if (c?.kind === 'setpoint') status = `${rs ? rs + ', ' : ''}target ${c.value} ${c.unit}`.trim();
   const lit = kind === 'light' && !!c && ((c.kind === 'dimmer' && c.level > 0) || (c.kind === 'toggle' && c.on));
-  return { id, label, kind, control, readings, lit, status };
+  return { id, label, kind, control, sensors, readings, lit, status };
 }
 
 export function buildHome(items: RawItem[], tags: TagClasses): Home {
