@@ -56,3 +56,7 @@ Set `NEXT_PUBLIC_DEMO=1` when building or running and the whole app runs against
 - Locally: put `NEXT_PUBLIC_DEMO=1` in `web/.env.local` (no openHAB settings are needed) and run `npm run dev`.
 - Hosting on Vercel: import the repository and set the **Root Directory** to `web`. `web/vercel.json` already builds it in demo mode, so there is nothing else to configure.
 - The demo understands the same requests as the real routes, including adding a device and automations that really run (sensors drift and motion pulses on their own). `web/lib/demo-home.json` is generated from `scripts/home-data.mjs` with `npm run demo-data`, and a test fails if the two drift apart.
+
+## Layout
+
+Phones get a bottom bar and one screen at a time. From 768px up the bar moves to the side and cards use the extra width. From 1024px up Home becomes two panes: the room list on the left and the open room on the right, with the device panel sliding in from the edge. Old `/rooms/:id` links on wide screens lead to the same view. The shared room view is `web/components/RoomPanel.tsx`.

@@ -73,3 +73,16 @@ button.card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .sw:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .rb{flex:none;color:var(--mute)}
 label{display:block;font-size:17px}label .field{display:inline-block;width:auto;min-width:120px;margin:0 8px}
+@media (hover:hover){.card:hover,.tile:hover{border-color:rgba(245,177,76,.4)}}
+main>.rule,main>form.row{max-width:720px}
+@media (min-width:1024px){
+  main{max-width:1320px}
+  .split{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:56px;align-items:start}
+  .pane{position:sticky;top:48px}
+  .rlist{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+  .card.slim{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+  .card.slim .t{font-size:20px}
+  .card[aria-current=true]{border-color:rgba(245,177,76,.75);box-shadow:0 0 0 1px rgba(245,177,76,.35)}
+  .detail .head h1{font-size:clamp(40px,5vw,64px)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}

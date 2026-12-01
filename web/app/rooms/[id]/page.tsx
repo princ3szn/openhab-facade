@@ -1,34 +1,28 @@
 'use client';
-import { Suspense, useCallback } from 'react';
+import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useHome } from '@/components/HomeProvider';
-import { Icon } from '@/components/Icon';
-import { Sheet } from '@/components/Sheet';
-import { Tile } from '@/components/Tile';
+import { RoomPanel } from '@/components/RoomPanel';
+import { useWide } from '@/components/useWide';
 
 function View() {
   const { id } = useParams<{ id: string }>();
   const { home } = useHome();
+  const wide = useWide();
   const router = useRouter();
-  const path = usePathname();
-  const open = useSearchParams().get('d');
-  const close = useCallback(() => router.replace(path), [router, path]);
-  if (!home) return <p className="mute pad">Opening your home...</p>;
+  const params = useSearchParams();
+  // On wide screens a room lives beside the room list, so old and shared links lead there.
+  useEffect(() => {
+    if (!wide || !id) return;
+    const q = new URLSearchParams(params.toString());
+    q.set('room', id);
+    router.replace(`/home?${q.toString()}`, { scroll: false });
+  }, [wide, id, params, router]);
+  if (!home || wide) return <p className="mute pad">Opening your home...</p>;
   const room = home.rooms.find((r) => r.id === id);
   if (!room) return <p className="pad">That room is not here. <Link href="/home">Back to Home</Link></p>;
-  const sel = room.devices.find((d) => d.id === open);
-  return (
-    <>
-      <header className="head">
-        <Link href="/home" className="back"><Icon k="back" /><span>Home</span></Link>
-        <h1>{room.label}</h1>
-        <p className="lede">{room.summary}{room.detail ? `. ${room.detail}` : ''}</p>
-      </header>
-      <section className="grid">{room.devices.map((d) => <Tile key={d.id} d={d} open={(x) => router.push(`${path}?d=${x}`)} />)}</section>
-      {sel && <Sheet d={sel} onClose={close} />}
-    </>
-  );
+  return <RoomPanel room={room} back />;
 }
 
 export default function Page() { return <Suspense><View /></Suspense>; }
