@@ -1,6 +1,49 @@
 # openHAB facade
 
-A calm interface for openHAB: rooms and devices instead of Bindings, Things and Channels. The backend is untouched. This app only talks to openHAB's REST API and server-sent events.
+A calm interface for [openHAB](https://www.openhab.org/), the open source smart home platform. openHAB is powerful but makes people think in Bindings, Things, Channels and Items. This app lets them think in rooms and devices instead, without touching openHAB's backend.
+
+**Live demo:** https://openhab-facade.vercel.app/ (runs a simulated home entirely in your browser, nothing is stored)
+
+> An independent project, not affiliated with the openHAB project.
+
+
+![Home](docs/home.png)
+![Room on desktop](docs/desktop.png)
+![Add a device](docs/add-device.png)
+
+
+## What it does
+
+| | |
+|---|---|
+| **Home** | Rooms and devices with live state. One tap switches a light, and a detail panel handles dimmers, blinds and thermostats. |
+| **Add a device** | Four plain steps over openHAB's Inbox of discovered devices: choose it, choose a room, name it. The app creates the items, tags and links for you, and undoes everything if any step fails. |
+| **Automations** | "When this happens, do that" in plain steps. The app writes a real openHAB rule, so it keeps running when the app is closed. |
+| **Welcome page** | A scroll-driven Three.js tour: a dark house that lights up room by room, then opens into a 3D floor plan of everything openHAB can reach. |
+
+Responsive from phones to wide screens: a bottom bar on phones, a side rail on tablets, and from 1024px a room list beside the open room.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  B["Browser<br/>Next.js app"] -- "/api/home, /api/items/:name/command,<br/>/api/inbox, /api/automations" --> S["Next.js route handlers<br/>(holds the token)"]
+  S -- "REST + API token" --> O[("openHAB")]
+  O -- "server-sent events" --> S
+  S -- "server-sent events" --> B
+  M["lib/model.ts<br/>items + semantic tags -> rooms and devices"] -.-> B
+```
+
+The core idea is a translation layer. openHAB's semantic model already describes the home as locations, equipment and points, using tags. `web/lib/model.ts` turns that into rooms and devices a person understands. It is pure and tested, and runs on the server, in the browser and in the tests.
+
+## Decisions worth a look
+
+- **The token never reaches the browser.** The app talks to a thin server-side proxy. Responses are trimmed to the fields the interface needs, so openHAB links and metadata stay behind.
+- **Every request that changes something is checked.** JSON only, same origin only, rate limited per route, with allow-lists for item names, commands, room names and times. A device can only be added to a real room, and a rule can only use real sensors and controls.
+- **Automations stay in their lane.** Rules the app creates are tagged `facade`, and it only lists, switches or deletes those. Anyone else's rules are never touched.
+- **Live updates that survive reality.** Changes arrive by server-sent events. After any reconnect the app reloads everything, so nothing missed while offline stays stale. Taps update instantly and quietly undo if openHAB refuses them.
+- **Provisioning is all or nothing.** Adding a device approves it, creates the items, then links them. A failure removes what was made, newest first.
+- **A demo that is safe to host.** With `NEXT_PUBLIC_DEMO=1` the whole backend is simulated in the visitor's browser (`web/lib/demo.ts`), so each visitor gets a private home and the host holds no state.
 
 ## Run it
 
@@ -11,52 +54,38 @@ cd web
 npm install
 ```
 
-**With the built-in mock (no openHAB, no Docker):**
+**Against a built-in mock (no openHAB, no Docker):**
 
 ```
-npm run mock                      # terminal 1, fake openHAB on :8081
-copy .env.example .env.local      # terminal 2, then set OPENHAB_URL=http://localhost:8081 and OPENHAB_TOKEN=mock
+npm run mock            # terminal 1: a fake openHAB on :8081
+# terminal 2: put OPENHAB_URL="http://127.0.0.1:8081" and OPENHAB_TOKEN="mock" in web/.env.local
 npm run dev
 ```
 
-**With a real openHAB:** put its URL and an API token in `web/.env.local`, run `npm run seed` once to create the simulated home, then `npm run dev`. Open http://localhost:3000.
+**Against your own openHAB:** put its URL and an API token in `web/.env.local` (see `web/.env.example`), run `npm run seed` once to create a simulated home with rooms, lights, a thermostat, blinds and sensors, then `npm run dev` and open http://localhost:3000.
 
-`npm test` runs the translation-layer tests, `npm run typecheck` checks the types.
+**Browser-only demo:** put `NEXT_PUBLIC_DEMO=1` in `web/.env.local`. To host it, import the repository on Vercel and set the Root Directory to `web`. `web/vercel.json` already builds in demo mode.
 
-## How it fits together
+Handy commands: `npm test`, `npm run typecheck`, `npm run seed -- simulate` (keeps sensors drifting), `npm run oh -- GET /rules?tags=facade` (call your openHAB without curl), `npm run demo-data` (regenerates the demo's starting home).
 
-- `web/lib/model.ts` is the translation layer: openHAB items and semantic tags in, rooms and devices out. Pure and tested.
-- `web/app/api/*` is a thin server-side proxy. The token lives only on the server; the browser never sees it.
-  - `GET /api/home` returns trimmed items and tag classes. `GET /api/events` relays live changes. `POST /api/items/:name/command` sends a command.
-  - Commands are validated (item name and command allow-lists), same-origin only, JSON only, and rate limited.
-- `web/components/HomeProvider.tsx` holds the state: it loads once, applies live events, updates optimistically, and reloads after any reconnect.
+## Project layout
 
-## Add a device (slice 2)
+```
+web/lib/model.ts         the translation layer (tested)
+web/lib/provision.ts     what adding a device creates in openHAB (tested)
+web/lib/automation.ts    automation choices, sentences and the rules written (tested)
+web/lib/demo.ts          the in-browser openHAB used by the live demo
+web/lib/guard.ts         shared checks for every request that changes something
+web/app/api/*            the server-side proxy routes
+web/components/*         tiles, panels, the live state provider
+web/public/welcome.html  the 3D welcome page
+scripts/                 seed, mock openHAB, demo data, and a small API helper
+```
 
-Setup, then Add a device, walks through four plain steps: choose what was found, choose a room, name it, done.
+## Roadmap
 
-- `GET /api/inbox` lists what openHAB has discovered (its Inbox).
-- `POST /api/inbox/:uid/add` approves the device, then creates an equipment group and one item per useful channel with semantic tags in the chosen room, and links each item to its channel. If any step fails it removes what it made, so nothing is left half-built.
-- The decisions about names, tags and which channels to keep live in `web/lib/provision.ts`, which is pure and tested.
-- The mock offers three discoverable devices (an LED strip, a plug and a climate sensor). A real openHAB only has something in its Inbox once a binding that discovers devices is installed.
+Editing an existing automation, removing a device that was added, and more automation shapes such as several actions and delays.
 
-## Automations (slice 3)
+## Testing
 
-Setup, then Automations, builds "when this happens, do that" in plain steps: pick what to watch (a motion sensor, a door, a temperature, a device, or a time), pick a device and what it should do, and name it. The app writes a real openHAB rule, so it keeps running when the app is closed.
-
-- `web/lib/automation.ts` holds the choices, the sentence and the rule that is written, all pure and tested.
-- Rules are tagged `facade`. The app only lists, switches and deletes rules it made itself, and only for items that are real sensors or controls in your home.
-- A temperature rule is a change trigger plus a condition. A time rule uses openHAB's time-of-day trigger.
-- The mock includes a small rule engine, so automations really run when you use it.
-
-## Live demo (no openHAB needed)
-
-Set `NEXT_PUBLIC_DEMO=1` when building or running and the whole app runs against a simulated home that lives in the visitor's browser (`web/lib/demo.ts`). Every visitor gets their own private copy, nothing is shared, and nothing is stored, which makes it safe to host publicly.
-
-- Locally: put `NEXT_PUBLIC_DEMO=1` in `web/.env.local` (no openHAB settings are needed) and run `npm run dev`.
-- Hosting on Vercel: import the repository and set the **Root Directory** to `web`. `web/vercel.json` already builds it in demo mode, so there is nothing else to configure.
-- The demo understands the same requests as the real routes, including adding a device and automations that really run (sensors drift and motion pulses on their own). `web/lib/demo-home.json` is generated from `scripts/home-data.mjs` with `npm run demo-data`, and a test fails if the two drift apart.
-
-## Layout
-
-Phones get a bottom bar and one screen at a time. From 768px up the bar moves to the side and cards use the extra width. From 1024px up Home becomes two panes: the room list on the left and the open room on the right, with the device panel sliding in from the edge. Old `/rooms/:id` links on wide screens lead to the same view. The shared room view is `web/components/RoomPanel.tsx`.
+`npm test` runs 19 tests over the translation layer, provisioning, automation rules and the demo data. The mock includes a small rule engine, so automations genuinely run when developing without openHAB. The interface has been exercised against openHAB 5.2.3.
