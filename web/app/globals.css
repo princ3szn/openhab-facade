@@ -86,3 +86,4 @@ main>.rule,main>form.row{max-width:720px}
   .detail .head h1{font-size:clamp(40px,5vw,64px)}
   .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 }
+.danger{margin-top:32px}.danger p{margin:0 0 12px;color:var(--mute)}

@@ -10,7 +10,7 @@ const sensor = [{ uid: 'x:s:1:t', id: 't', itemType: 'Number:Temperature', label
 test('a bulb becomes a lightbulb group with dimmer points and no redundant switch', () => {
   const p = plan(bulb, 'Kitchen', 'Strip light', new Set());
   assert.deepEqual(p.items.map((i) => i.type), ['Group', 'Dimmer', 'Dimmer']);
-  assert.deepEqual(p.items[0].tags, ['Lightbulb']);
+  assert.deepEqual(p.items[0].tags, ['Lightbulb', 'facade']);
   assert.equal(p.items[0].name, 'Kitchen_StripLight');
   assert.equal(p.items[0].groupNames[0], 'Kitchen');
   assert.equal(p.links.length, 2);
@@ -21,7 +21,7 @@ test('names never collide with items that already exist', () => {
 });
 test('a sensor gets measurement tags and no controls', () => {
   const p = plan(sensor, 'Office', 'Climate', new Set());
-  assert.deepEqual(p.items[0].tags, ['Sensor']);
+  assert.deepEqual(p.items[0].tags, ['Sensor', 'facade']);
   assert.deepEqual(p.items[1].tags, ['Measurement', 'Temperature']);
   assert.deepEqual(p.items[2].tags, ['Measurement', 'Humidity']);
 });
@@ -34,6 +34,8 @@ test('the new device appears in the right room, as the right thing, through the 
   assert.equal(d.kind, 'light');
   assert.equal(d.control.kind, 'dimmer');
   assert.equal(d.status, 'Off');
+  assert.equal(d.added, true);
+  assert.equal(kitchen.devices.filter((x) => x.added).length, 1, 'only the device the app added can be removed');
 });
 
 test('channels the interface cannot use (dates, text) do not become items', () => {

@@ -14,7 +14,7 @@ export type Control =
   | { kind: 'position'; item: string; open: number }
   | { kind: 'setpoint'; item: string; value: number; unit: string; min: number; max: number; step: number };
 export type Sensor = { item: string; kind: 'motion' | 'contact' | 'temperature' | 'switch' | 'number'; unit: string };
-export type Device = { id: string; label: string; kind: Kind; control?: Control; sensors: Sensor[]; readings: string[]; lit: boolean; status: string };
+export type Device = { id: string; label: string; kind: Kind; control?: Control; sensors: Sensor[]; readings: string[]; lit: boolean; status: string; added: boolean };
 export type Room = { id: string; label: string; devices: Device[]; lightsOn: number; lightsTotal: number; summary: string; detail: string };
 export type Home = { rooms: Room[]; lightsOn: number; lightsTotal: number; temperature?: string };
 
@@ -80,7 +80,7 @@ function device(id: string, label: string, equipTags: string[], pts: RawItem[]):
   else if (c?.kind === 'position') status = c.open <= 0 ? 'Closed' : c.open >= 100 ? 'Open' : `${Math.round(c.open)}% open`;
   else if (c?.kind === 'setpoint') status = `${rs ? rs + ', ' : ''}target ${c.value} ${c.unit}`.trim();
   const lit = kind === 'light' && !!c && ((c.kind === 'dimmer' && c.level > 0) || (c.kind === 'toggle' && c.on));
-  return { id, label, kind, control, sensors, readings, lit, status };
+  return { id, label, kind, control, sensors, readings, lit, status, added: equipTags.includes('facade') };
 }
 
 export function buildHome(items: RawItem[], tags: TagClasses): Home {

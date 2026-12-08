@@ -16,7 +16,7 @@ export function Tile({ d, open }: { d: Device; open: (id: string) => void }) {
       ) : (
         <div className="tap">{body}</div>
       )}
-      {c && c.kind !== 'toggle' && (
+      {((c && c.kind !== 'toggle') || d.added) && (
         <button className="more" onClick={() => open(d.id)} aria-label={`More for ${d.label}`}><Icon k="more" size={22} /></button>
       )}
     </div>

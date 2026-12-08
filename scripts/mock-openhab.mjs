@@ -16,6 +16,7 @@ const inbox = [
 ];
 const CH = { bulb: [['power', 'Switch', 'Power'], ['brightness', 'Dimmer', 'Brightness'], ['color', 'Color', 'Colour']], plug: [['power', 'Switch', 'Power']], sensor: [['temperature', 'Number:Temperature', 'Temperature'], ['humidity', 'Number:Dimensionless', 'Humidity']] };
 const things = new Map();
+const links = new Map();
 const INIT = { Switch: 'OFF', Dimmer: '0', 'Number:Temperature': '21.0 °C', 'Number:Dimensionless': '55 %' };
 function linked(it) {
   it.state = INIT[it.type] ?? 'NULL';
@@ -83,18 +84,19 @@ http.createServer((req, res) => {
   }
   const body = (cb) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => cb(b)); };
   if (url.pathname === '/rest/inbox' && req.method === 'GET') return json(200, inbox);
+  if (url.pathname === '/rest/links' && req.method === 'GET') return json(200, [...links].map(([itemName, channelUID]) => ({ itemName, channelUID, configuration: {} })));
   let mm = /^\/rest\/inbox\/([^/]+)\/approve$/.exec(url.pathname);
   if (mm && req.method === 'POST') return body((label) => {
     const uid = decodeURIComponent(mm[1]), i = inbox.findIndex((f) => f.thingUID === uid);
     if (i < 0) { res.writeHead(404); return res.end(); }
     const type = inbox[i].thingTypeUID.split(':')[1];
-    things.set(uid, { UID: uid, label: label || inbox[i].label, thingTypeUID: inbox[i].thingTypeUID, channels: CH[type].map(([id, itemType, lbl]) => ({ uid: `${uid}:${id}`, id, itemType, kind: 'STATE', label: lbl, defaultTags: [] })) });
+    things.set(uid, { orig: inbox[i], UID: uid, label: label || inbox[i].label, thingTypeUID: inbox[i].thingTypeUID, channels: CH[type].map(([id, itemType, lbl]) => ({ uid: `${uid}:${id}`, id, itemType, kind: 'STATE', label: lbl, defaultTags: [] })) });
     inbox.splice(i, 1); res.writeHead(200); res.end();
   });
   mm = /^\/rest\/things\/([^/]+)$/.exec(url.pathname);
   if (mm) {
     const uid = decodeURIComponent(mm[1]);
-    if (req.method === 'DELETE') { things.delete(uid); res.writeHead(200); return res.end(); }
+    if (req.method === 'DELETE') { const t = things.get(uid); if (t && !inbox.some((f) => f.thingUID === uid)) inbox.push(t.orig); things.delete(uid); res.writeHead(200); return res.end(); }
     return things.has(uid) ? json(200, things.get(uid)) : (res.writeHead(404), res.end());
   }
   if (url.pathname === '/rest/rules' && req.method === 'GET') return json(200, [...rules.values()].map(({ lastFired, enabled, ...r }) => ({ ...r, status: { status: enabled ? 'IDLE' : 'UNINITIALIZED', statusDetail: enabled ? 'NONE' : 'DISABLED' } })));
@@ -106,9 +108,9 @@ http.createServer((req, res) => {
   }
   mm = /^\/rest\/items\/([A-Za-z0-9_]+)$/.exec(url.pathname);
   if (mm && req.method === 'PUT') return body((b) => { const d = JSON.parse(b); items.set(d.name, { name: d.name, label: d.label, type: d.type, state: 'NULL', tags: d.tags ?? [], groupNames: d.groupNames ?? [] }); res.writeHead(200); res.end(); });
-  if (mm && req.method === 'DELETE') { items.delete(mm[1]); res.writeHead(200); return res.end(); }
+  if (mm && req.method === 'DELETE') { items.delete(mm[1]); links.delete(mm[1]); res.writeHead(200); return res.end(); }
   mm = /^\/rest\/links\/([A-Za-z0-9_]+)\/([^/]+)$/.exec(url.pathname);
-  if (mm && req.method === 'PUT') { const it = items.get(mm[1]); if (!it) { res.writeHead(404); return res.end(); } linked(it); res.writeHead(200); return res.end(); }
+  if (mm && req.method === 'PUT') { const it = items.get(mm[1]); if (!it) { res.writeHead(404); return res.end(); } linked(it); links.set(mm[1], decodeURIComponent(mm[2])); res.writeHead(200); return res.end(); }
   const m = /^\/rest\/items\/([A-Za-z0-9_]+)$/.exec(url.pathname);
   if (m && req.method === 'POST') {
     let body = ''; req.on('data', (c) => (body += c));

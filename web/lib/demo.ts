@@ -24,6 +24,7 @@ let inbox = [
   { id: 'demo:plug:fan', label: 'Smart Plug', type: 'demo:plug' },
   { id: 'demo:sensor:garden', label: 'Climate Sensor', type: 'demo:sensor' },
 ];
+const origin = new Map<string, { id: string; label: string; type: string }>();
 let booted = false, depth = 0;
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -124,7 +125,22 @@ export async function handle(path: string, init: RequestInit = {}): Promise<Resp
       items.set(l.item, { ...it, state: INIT[it.type] ?? 'NULL', ...(pattern && { stateDescription: { pattern, readOnly: true } }) });
     }
     inbox = inbox.filter((f) => f.id !== uid);
+    origin.set(made.items[0].name, found);
     return json(200, { ok: true, device: made.items[0].name });
+  }
+
+  m = /^\/api\/devices\/([A-Za-z0-9_]{1,160})$/.exec(p);
+  if (m && method === 'DELETE') {
+    const g = items.get(m[1]);
+    if (!g || g.type !== 'Group' || !g.tags?.includes('facade')) return json(400, { error: 'not_removable' });
+    const names = new Set([g.name, ...[...items.values()].filter((i) => i.groupNames?.includes(g.name)).map((i) => i.name)]);
+    const used = (r: Rule) => (r.spec.trigger.kind !== 'time' && names.has(r.spec.trigger.item)) || names.has(r.spec.action.item);
+    const gone = rules.filter(used);
+    for (const r of gone) rules.splice(rules.indexOf(r), 1);
+    names.forEach((n) => items.delete(n));
+    const back = origin.get(g.name);
+    if (back) { inbox = [...inbox, back]; origin.delete(g.name); }
+    return json(200, { ok: true, automations: gone.length });
   }
 
   if (p === '/api/automations' && method === 'GET') return json(200, { rules: rules.map(({ id, name, enabled }) => ({ id, name, enabled })) });

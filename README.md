@@ -17,7 +17,7 @@ A calm interface for [openHAB](https://www.openhab.org/), the open source smart 
 | | |
 |---|---|
 | **Home** | Rooms and devices with live state. One tap switches a light, and a detail panel handles dimmers, blinds and thermostats. |
-| **Add a device** | Four plain steps over openHAB's Inbox of discovered devices: choose it, choose a room, name it. The app creates the items, tags and links for you, and undoes everything if any step fails. |
+| **Add a device** | Four plain steps over openHAB's Inbox of discovered devices: choose it, choose a room, name it. The app creates the items, tags and links for you, and undoes everything if any step fails. A device it added can be removed again from its panel, which also removes any automation that used it. |
 | **Automations** | "When this happens, do that" in plain steps. The app writes a real openHAB rule, so it keeps running when the app is closed. |
 | **Welcome page** | A scroll-driven Three.js tour: a dark house that lights up room by room, then opens into a 3D floor plan of everything openHAB can reach. |
 
@@ -42,6 +42,7 @@ The core idea is a translation layer. openHAB's semantic model already describes
 - **Every request that changes something is checked.** JSON only, same origin only, rate limited per route, with allow-lists for item names, commands, room names and times. A device can only be added to a real room, and a rule can only use real sensors and controls.
 - **Automations stay in their lane.** Rules the app creates are tagged `facade`, and it only lists, switches or deletes those. Anyone else's rules are never touched.
 - **Live updates that survive reality.** Changes arrive by server-sent events. After any reconnect the app reloads everything, so nothing missed while offline stays stale. Taps update instantly and quietly undo if openHAB refuses them.
+- **Removal is scoped too.** Only devices the app itself added carry a `facade` tag, and only those can be removed. Removing one deletes its items, its openHAB thing and the automations that used it, and it can be discovered again afterwards.
 - **Provisioning is all or nothing.** Adding a device approves it, creates the items, then links them. A failure removes what was made, newest first.
 - **A demo that is safe to host.** With `NEXT_PUBLIC_DEMO=1` the whole backend is simulated in the visitor's browser (`web/lib/demo.ts`), so each visitor gets a private home and the host holds no state.
 
@@ -84,7 +85,7 @@ scripts/                 seed, mock openHAB, demo data, and a small API helper
 
 ## Roadmap
 
-Editing an existing automation, removing a device that was added, and more automation shapes such as several actions and delays.
+Editing an existing automation, and more automation shapes such as several actions and delays.
 
 ## Testing
 

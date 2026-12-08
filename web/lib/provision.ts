@@ -36,7 +36,7 @@ export function plan(channels: Channel[], room: string, name: string, taken: Set
   // A dimmer already turns a light on and off, so a separate switch would only get in the way.
   const use = (eq === 'Lightbulb' && cs.some((c) => c.itemType === 'Dimmer' || c.itemType === 'Color') ? cs.filter((c) => c.itemType !== 'Switch') : cs).slice(0, 6);
   const group = free(`${room}_${slug(name)}`);
-  const items: NewItem[] = [{ name: group, type: 'Group', label: name, tags: [eq], groupNames: [room] }];
+  const items: NewItem[] = [{ name: group, type: 'Group', label: name, tags: [eq, 'facade'], groupNames: [room] }];
   const links: Plan['links'] = [];
   for (const c of use) {
     const n = free(`${group}_${slug(c.label ?? c.id)}`);

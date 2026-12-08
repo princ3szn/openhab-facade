@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Device } from '@/lib/model';
 import { useHome } from './HomeProvider';
 import { Icon } from './Icon';
+import { api } from '@/lib/transport';
 
 function Slider({ value, label, format, onCommit }: { value: number; label: string; format: (v: number) => string; onCommit: (v: number) => void }) {
   const [v, setV] = useState(value);
@@ -17,8 +18,14 @@ function Slider({ value, label, format, onCommit }: { value: number; label: stri
 }
 
 export function Sheet({ d, onClose }: { d: Device; onClose: () => void }) {
-  const { send } = useHome();
+  const { send, refresh } = useHome();
   const c = d.control;
+  const [ask, setAsk] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function remove() {
+    const r = await api(`/api/devices/${encodeURIComponent(d.id)}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null);
+    if (r?.ok) { await refresh(); onClose(); } else setFailed(true);
+  }
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', k);
@@ -55,6 +62,19 @@ export function Sheet({ d, onClose }: { d: Device; onClose: () => void }) {
             <button className="rb" aria-label="Lower the target" onClick={() => send(c, c.value - c.step)}>-</button>
             <div className="big">{c.value} {c.unit}</div>
             <button className="rb" aria-label="Raise the target" onClick={() => send(c, c.value + c.step)}>+</button>
+          </div>
+        )}
+        {d.added && (
+          <div className="danger">
+            {ask ? (
+              <>
+                <p>Remove {d.label}? Automations that use it are removed too.</p>
+                <div className="presets"><button onClick={remove}>Remove</button><button onClick={() => setAsk(false)}>Keep</button></div>
+              </>
+            ) : (
+              <button className="btn ghost" onClick={() => setAsk(true)}>Remove from home</button>
+            )}
+            {failed && <p>That did not work. Please try again.</p>}
           </div>
         )}
       </div>
